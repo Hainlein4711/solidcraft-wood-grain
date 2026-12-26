@@ -1,7 +1,7 @@
 {
   "id": "wood-grain",
   "name": "Wood Grain Wrap",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "min_host_version": "0.70.0",
   "description": "Wood grain on round faces: knotty, straight, cathedral or bark, cut into cylinders and cones or round a new vase, as one smooth surface.",
   "capabilities": [
@@ -331,5 +331,8 @@
         }
       }
     ]
+  },
+  "updates": {
+    "github": "Hainlein4711/solidcraft-wood-grain"
   }
 }
