@@ -1,0 +1,22 @@
+{
+  "entry": "wrap-face",
+  "design": "block-with-hole.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Body1",
+        "index": 0,
+        "point": [
+          21.69,
+          0.35,
+          40
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "Round face: pick the outside of a cylinder or a cone"
+  }
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Wood Grain Wrap</title>
+  <path d="M8 16 L56 16 L56 48 L8 48 Z" fill="#328bd3" stroke="#34465b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M13 24 C24 27 30 21 51 24" fill="none" stroke="#e2e8ef" stroke-width="2.55" stroke-linecap="round"/>
+  <path d="M13 40 C24 37 30 43 51 40" fill="none" stroke="#e2e8ef" stroke-width="2.55" stroke-linecap="round"/>
+  <path d="M24 32 A7 3.5 0 0 1 38 32 A7 3.5 0 0 1 24 32 Z" fill="none" stroke="#e2e8ef" stroke-width="2.55" stroke-linecap="round"/>
+</svg>

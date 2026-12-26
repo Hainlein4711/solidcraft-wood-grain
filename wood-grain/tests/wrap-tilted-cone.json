@@ -1,0 +1,23 @@
+{
+  "entry": "wrap-face",
+  "design": "cone-tilted.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Knob",
+        "index": 0,
+        "point": [
+          41.45,
+          10.51,
+          57.99
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "model": {
+      "body_count": 1
+    }
+  }
+}

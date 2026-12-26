@@ -1,0 +1,17 @@
+{
+  "entry": "grain-vase",
+  "design": "mug.sc",
+  "params": {
+    "grain": "bark",
+    "quality": "draft",
+    "height": 150,
+    "bottom": 70,
+    "middle": 60,
+    "top": 90
+  },
+  "expect": {
+    "model": {
+      "body_count": 2
+    }
+  }
+}

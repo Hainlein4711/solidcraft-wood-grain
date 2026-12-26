@@ -1,0 +1,11 @@
+{
+  "entry": "grain-vase",
+  "params": {
+    "spacing": 3,
+    "middle": 200
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "Grain spacing: at least"
+  }
+}

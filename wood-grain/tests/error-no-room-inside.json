@@ -1,0 +1,11 @@
+{
+  "entry": "grain-vase",
+  "params": {
+    "top": 15,
+    "wall": 6
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "Wall thickness: leaves no room inside"
+  }
+}

@@ -1,0 +1,335 @@
+{
+  "id": "wood-grain",
+  "name": "Wood Grain Wrap",
+  "version": "0.1.0",
+  "min_host_version": "0.70.0",
+  "description": "Wood grain on round faces: knotty, straight, cathedral or bark, cut into cylinders and cones or round a new vase, as one smooth surface.",
+  "capabilities": [
+    "commands@0.2",
+    "dialog@0.1"
+  ],
+  "runtime": {
+    "module": "wood-grain.wasm",
+    "commands": [
+      "inspect.measure",
+      "inspect.classify_points",
+      "model.faces",
+      "model.edges",
+      "sketch.create",
+      "sketch.spline.control_point",
+      "sketch.circle.center",
+      "sketch.finish",
+      "solid.loft",
+      "solid.combine",
+      "browser.visibility",
+      "timeline.group",
+      "plugin.preview"
+    ],
+    "limits": {
+      "fuel": 1000000000,
+      "memory_mib": 64,
+      "deadline_ms": 5000
+    },
+    "ribbon_groups": [
+      {
+        "label": "Wood Grain Wrap",
+        "entries": [
+          "wrap-face",
+          "grain-vase"
+        ],
+        "icon": "icons/wood-grain.svg"
+      }
+    ],
+    "entries": [
+      {
+        "name": "wrap-face",
+        "effect": "edit",
+        "dialog_hook": true,
+        "input_schema": {
+          "type": "object",
+          "title": "Wrap Face",
+          "x-solidcraft-field-order": "declared",
+          "required": [
+            "face"
+          ],
+          "properties": {
+            "face": {
+              "type": "array",
+              "title": "Round face",
+              "description": "The outside of a cylinder or cone that is round all the way.",
+              "minItems": 1,
+              "maxItems": 1,
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "face"
+                ]
+              }
+            },
+            "grain": {
+              "type": "string",
+              "title": "Grain type",
+              "default": "knotty",
+              "oneOf": [
+                {
+                  "const": "knotty",
+                  "title": "Knotty: wavy lines round knots"
+                },
+                {
+                  "const": "straight",
+                  "title": "Straight: plain, nearly parallel lines"
+                },
+                {
+                  "const": "cathedral",
+                  "title": "Cathedral: nested arches, like a board"
+                },
+                {
+                  "const": "bark",
+                  "title": "Bark: deep, uneven furrows"
+                }
+              ],
+              "description": "Also sets a fitting depth, spacing and waviness.",
+              "x-solidcraft-section": "Grain"
+            },
+            "depth": {
+              "type": "number",
+              "title": "Grain depth",
+              "default": 0.8,
+              "minimum": 0.2,
+              "maximum": 3.0,
+              "unit": "mm",
+              "description": "Depth of the lines, from the face inwards. The outer size stays."
+            },
+            "spacing": {
+              "type": "number",
+              "title": "Grain spacing",
+              "default": 7.0,
+              "minimum": 3.0,
+              "maximum": 40.0,
+              "unit": "mm",
+              "description": "From line to line, rounded so that they go round evenly."
+            },
+            "waviness": {
+              "type": "number",
+              "title": "Waviness",
+              "default": 60.0,
+              "minimum": 0.0,
+              "maximum": 100.0,
+              "description": "In percent. 0: straight lines."
+            },
+            "knots": {
+              "type": "integer",
+              "title": "Knots",
+              "default": 3,
+              "minimum": 0,
+              "maximum": 12,
+              "description": "A face too small for all of them gets fewer.",
+              "x-solidcraft-visible-when": {
+                "field": "grain",
+                "eq": "knotty"
+              }
+            },
+            "variation": {
+              "type": "integer",
+              "title": "Variation",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 999,
+              "description": "Each number is another arrangement; the same number always gives the same one."
+            },
+            "fade": {
+              "type": "number",
+              "title": "Edge fade",
+              "default": 3.0,
+              "minimum": 0.0,
+              "maximum": 30.0,
+              "unit": "mm",
+              "description": "The grain runs out over this length at both ends. 0: it runs to the edges."
+            },
+            "quality": {
+              "type": "string",
+              "title": "Quality",
+              "default": "standard",
+              "oneOf": [
+                {
+                  "const": "draft",
+                  "title": "Draft"
+                },
+                {
+                  "const": "standard",
+                  "title": "Standard"
+                },
+                {
+                  "const": "fine",
+                  "title": "Fine"
+                }
+              ],
+              "description": "The preview is always a draft. Fine follows narrow lines best and takes longer.",
+              "x-solidcraft-section": "Result"
+            }
+          },
+          "x-solidcraft-submit-label": "Cut grain",
+          "x-solidcraft-icon": "icons/wrap-face.svg",
+          "x-solidcraft-sections": "collapsible"
+        }
+      },
+      {
+        "name": "grain-vase",
+        "effect": "edit",
+        "dialog_hook": true,
+        "input_schema": {
+          "type": "object",
+          "title": "Grain Vase",
+          "x-solidcraft-field-order": "declared",
+          "properties": {
+            "height": {
+              "type": "number",
+              "title": "Height",
+              "default": 100.0,
+              "minimum": 20.0,
+              "maximum": 300.0,
+              "unit": "mm",
+              "x-solidcraft-section": "Vase"
+            },
+            "bottom": {
+              "type": "number",
+              "title": "Diameter at the bottom",
+              "default": 50.0,
+              "minimum": 15.0,
+              "maximum": 250.0,
+              "unit": "mm"
+            },
+            "middle": {
+              "type": "number",
+              "title": "Diameter in the middle",
+              "default": 70.0,
+              "minimum": 15.0,
+              "maximum": 250.0,
+              "unit": "mm"
+            },
+            "top": {
+              "type": "number",
+              "title": "Diameter at the top",
+              "default": 45.0,
+              "minimum": 15.0,
+              "maximum": 250.0,
+              "unit": "mm"
+            },
+            "wall": {
+              "type": "number",
+              "title": "Wall thickness",
+              "default": 2.0,
+              "minimum": 1.2,
+              "maximum": 10.0,
+              "unit": "mm",
+              "description": "Below the deepest line."
+            },
+            "floor": {
+              "type": "number",
+              "title": "Floor thickness",
+              "default": 2.4,
+              "minimum": 0.8,
+              "maximum": 10.0,
+              "unit": "mm"
+            },
+            "grain": {
+              "type": "string",
+              "title": "Grain type",
+              "default": "knotty",
+              "oneOf": [
+                {
+                  "const": "knotty",
+                  "title": "Knotty: wavy lines round knots"
+                },
+                {
+                  "const": "straight",
+                  "title": "Straight: plain, nearly parallel lines"
+                },
+                {
+                  "const": "cathedral",
+                  "title": "Cathedral: nested arches, like a board"
+                },
+                {
+                  "const": "bark",
+                  "title": "Bark: deep, uneven furrows"
+                }
+              ],
+              "description": "Also sets a fitting depth, spacing and waviness.",
+              "x-solidcraft-section": "Grain"
+            },
+            "depth": {
+              "type": "number",
+              "title": "Grain depth",
+              "default": 0.8,
+              "minimum": 0.2,
+              "maximum": 3.0,
+              "unit": "mm",
+              "description": "Depth of the lines, from the face inwards. The outer size stays."
+            },
+            "spacing": {
+              "type": "number",
+              "title": "Grain spacing",
+              "default": 7.0,
+              "minimum": 3.0,
+              "maximum": 40.0,
+              "unit": "mm",
+              "description": "From line to line, rounded so that they go round evenly."
+            },
+            "waviness": {
+              "type": "number",
+              "title": "Waviness",
+              "default": 60.0,
+              "minimum": 0.0,
+              "maximum": 100.0,
+              "description": "In percent. 0: straight lines."
+            },
+            "knots": {
+              "type": "integer",
+              "title": "Knots",
+              "default": 3,
+              "minimum": 0,
+              "maximum": 12,
+              "description": "A face too small for all of them gets fewer.",
+              "x-solidcraft-visible-when": {
+                "field": "grain",
+                "eq": "knotty"
+              }
+            },
+            "variation": {
+              "type": "integer",
+              "title": "Variation",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 999,
+              "description": "Each number is another arrangement; the same number always gives the same one."
+            },
+            "quality": {
+              "type": "string",
+              "title": "Quality",
+              "default": "standard",
+              "oneOf": [
+                {
+                  "const": "draft",
+                  "title": "Draft"
+                },
+                {
+                  "const": "standard",
+                  "title": "Standard"
+                },
+                {
+                  "const": "fine",
+                  "title": "Fine"
+                }
+              ],
+              "description": "The preview is always a draft. Fine follows narrow lines best and takes longer.",
+              "x-solidcraft-section": "Result"
+            }
+          },
+          "x-solidcraft-submit-label": "Create vase",
+          "x-solidcraft-icon": "icons/grain-vase.svg",
+          "x-solidcraft-sections": "collapsible"
+        }
+      }
+    ]
+  }
+}

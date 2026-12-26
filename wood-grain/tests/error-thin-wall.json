@@ -1,0 +1,22 @@
+{
+  "entry": "wrap-face",
+  "design": "thin-tube.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Tube",
+        "index": 0,
+        "point": [
+          -4.29,
+          -19.53,
+          14.21
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "Grain depth: would leave less than 1.2 mm of the wall in places"
+  }
+}

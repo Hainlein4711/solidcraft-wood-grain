@@ -1,0 +1,25 @@
+{
+  "entry": "wrap-face",
+  "design": "handle.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Handle",
+        "index": 2,
+        "point": [
+          1.88,
+          19.91,
+          74.44
+        ]
+      }
+    ],
+    "grain": "bark",
+    "fade": 0
+  },
+  "expect": {
+    "model": {
+      "body_count": 1
+    }
+  }
+}

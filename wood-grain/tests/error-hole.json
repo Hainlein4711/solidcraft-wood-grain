@@ -1,0 +1,22 @@
+{
+  "entry": "wrap-face",
+  "design": "block-with-hole.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Body1",
+        "index": 6,
+        "point": [
+          -11.47,
+          3.51,
+          27.59
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "Round face: pick an outer face, not a hole"
+  }
+}
