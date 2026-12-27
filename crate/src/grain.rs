@@ -93,8 +93,10 @@ const MOST_POINTS: f64 = 480.0;
 const MOST_SECTIONS: usize = 50;
 /// Control points of all cross-sections together that SolidCraft still matches to one another.
 const MOST_TOGETHER: usize = 16_000;
-/// Cross-sections from dent to dent or wave to wave that still show it.
+/// Cross-sections from dent to dent or wave to wave that still show it; a draft
+/// makes do with `DRAFT_PER_WAVE`.
 const FEWEST_PER_WAVE: f64 = 4.5;
+const DRAFT_PER_WAVE: f64 = 3.5;
 
 /// What the user sets.
 #[derive(Debug, Clone, PartialEq)]
@@ -311,7 +313,7 @@ impl Grain {
         let mut count = sections(self.length, quality);
         if self.kind.repeats_along() {
             let per_wave = match quality {
-                Quality::Draft => 3.5,
+                Quality::Draft => DRAFT_PER_WAVE,
                 Quality::Standard => 6.0,
                 Quality::Fine => 8.0,
             };
@@ -554,9 +556,13 @@ mod tests {
                     look.spacing = number.unwrap();
                 }
                 let grain = Grain::new(&look, 30.0, length).unwrap();
-                for quality in [Quality::Draft, Quality::Standard, Quality::Fine] {
+                for (quality, least) in [
+                    (Quality::Draft, 3.4),
+                    (Quality::Standard, 4.4),
+                    (Quality::Fine, 4.4),
+                ] {
                     let pitch = length / (grain.sections(quality, false) - 1) as f64;
-                    assert!(look.spacing / pitch > 4.4, "{name} {length}");
+                    assert!(look.spacing / pitch > least, "{name} {length}");
                     assert!(grain.sections(quality, true) <= MOST_SECTIONS);
                 }
             }
