@@ -314,7 +314,7 @@ dependencies = [
 
 [[package]]
 name = "wood-grain"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "serde_json",
  "wit-bindgen",

@@ -3,28 +3,28 @@
   "id": "wood-grain",
   "name": "Wood Grain Wrap",
   "kind": "plugin",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "licence": "Apache-2.0",
   "min_app_version": "0.70.0",
-  "summary": "Real wood grain on round parts: cut knotty, straight, cathedral or bark grain into cylinders and cones, or make a vase with it. No image needed.",
+  "summary": "Wood grain, hammered dents or waves on round parts: cut into cylinders and cones, also with a handle on them, or into a new vase. No image needed.",
   "description": "README.md",
   "category": "tools",
   "tags": [
     "wood-grain",
     "texture",
     "bark",
-    "surface",
+    "hammered",
     "cylinder",
-    "handle",
+    "mug",
     "vase",
-    "knob",
+    "waves",
     "decorative",
     "3d-printing"
   ],
   "permissions": [],
   "files": [
     {
-      "asset": "wood-grain-0.1.1.zip",
+      "asset": "wood-grain-0.2.0.zip",
       "role": "package"
     },
     {
@@ -33,6 +33,10 @@
     },
     {
       "path": "images/wrap-face.png",
+      "role": "image"
+    },
+    {
+      "path": "images/mug-handle.png",
       "role": "image"
     },
     {

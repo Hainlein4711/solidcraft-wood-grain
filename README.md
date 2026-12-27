@@ -1,8 +1,8 @@
 # Wood Grain Wrap for SolidCraft
 
-![The four grain types on the same handle: straight, knotty, cathedral and bark](images/workshop-card.png)
+![The six types on the same handle: straight, knotty, cathedral, bark, hammered and waves](images/workshop-card.png)
 
-Wood grain on round parts, for [SolidCraft](https://solidcraft.io/). Pick the outside of a handle, a knob or a tube and cut the grain into it, or make a vase that has it all round. The grain is real geometry in one smooth surface, not a picture, so it prints and exports to STEP. You need no image: each number under **Variation** is another arrangement.
+Wood grain, hammered dents or waves on round parts, for [SolidCraft](https://solidcraft.io/). Pick the outside of a handle, a knob or a mug and cut the grain into it, or make a vase that has it all round. The grain is real geometry in one smooth surface, not a picture, so it prints and exports to STEP. You need no image: each number under **Variation** is another arrangement.
 
 **Requires SolidCraft 0.70.0 or newer.** If the install fails, update SolidCraft first.
 
@@ -23,7 +23,7 @@ The plugin requests no folder access, no command groups, and no network permissi
 | `wood-grain.wrap-face` | Cuts grain into the outside of a cylinder or cone in your design. |
 | `wood-grain.grain-vase` | Makes a vase with grain all round, beside what is already there. |
 
-### Grain types
+### Types
 
 | Type | Looks like | Depth | Spacing | Waviness |
 |---|---|---|---|---|
@@ -31,6 +31,8 @@ The plugin requests no folder access, no command groups, and no network permissi
 | `straight` | Plain, nearly parallel lines | 0.5 mm | 5 mm | 20 % |
 | `cathedral` | Nested arches, like a plain-sawn board | 0.8 mm | 7 mm | 40 % |
 | `bark` | Deep, uneven furrows | 1.5 mm | 8 mm | 60 % |
+| `hammered` | Shallow dents, like beaten metal | 0.8 mm | 10 mm | 60 % |
+| `waves` | Grooves that climb round the part | 1 mm | 10 mm | 40 % |
 
 The dialog fills in depth, spacing and waviness for the type you choose, until you change them yourself.
 
@@ -38,13 +40,15 @@ The dialog fills in depth, spacing and waviness for the type you choose, until y
 
 | Field | Default | Range | What it does |
 |---|---|---|---|
-| `grain` | `knotty` | see above | The grain type. |
+| `grain` | `knotty` | see above | The type. |
 | `depth` | by type | 0.2–3 mm | Depth of the lines, from the face inwards. The outer size stays. |
-| `spacing` | by type | 3–40 mm | From line to line, rounded so that the lines go round evenly. |
-| `waviness` | by type | 0–100 % | 0 gives straight lines. |
+| `spacing` | by type | 3–40 mm | From line to line or dent to dent, rounded so that they go round evenly. |
+| `waviness` | by type | 0–100 % | 0 gives regular lines or dents. |
 | `knots` | 3 | 0–12 | For the knotty type. A face too small for all of them gets fewer. |
 | `variation` | 1 | 1–999 | Another arrangement for each number. The same number always gives the same one. |
 | `quality` | `standard` | `draft`, `standard`, `fine` | How closely the surface follows the lines. The preview is always a draft. |
+
+Hammered and waves need a wider spacing on long parts. If yours is too small, the tool names the smallest one that works.
 
 ### Wrap Face
 
@@ -54,10 +58,16 @@ Pick one round face. `fade` (3 mm, 0–30) lets the grain run out towards both e
 
 The face has to be:
 
-- the outside of a cylinder or cone that is round all the way, without holes, slots or other parts on it,
+- the outside of a cylinder or cone that is round all the way, without holes, slots or flats in it,
 - at least 6 mm across and 8 mm long.
 
 At least 1.2 mm of the wall must stay below the deepest line. If something does not fit, the tool says what and changes nothing. Flat and free-form faces are not possible yet.
+
+#### Handles, ribs and pegs
+
+![Bark on a mug with a handle](images/mug-handle.png)
+
+Other parts of the same body may stand on the face, such as the handle of a mug. The grain runs out around them, and the face rises there by up to 0.7 mm, so that each part keeps a firm joint. Parts like these take a little longer to compute.
 
 ### Grain Vase
 
@@ -76,6 +86,7 @@ Printed vases are often not watertight. For fresh flowers put a glass inside or 
 
 - Lines thinner than your nozzle do not show. With a 0.4 mm nozzle the defaults are a good start; for a finer grain lower the spacing and the depth together.
 - Print round parts standing up, so that the grain runs across the layers.
+- Large parts with deep grain can take half a minute or more. `draft` is quicker.
 - Each run makes one timeline folder. To change a grain, undo it and run the tool again.
 - The sizes have been checked as geometry in SolidCraft, but not yet in test prints.
 

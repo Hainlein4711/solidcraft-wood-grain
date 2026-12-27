@@ -1,0 +1,11 @@
+{
+  "entry": "grain-vase",
+  "params": {
+    "grain": "hammered",
+    "height": 200
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "Grain spacing: at least 18.4 mm for this length and grain type"
+  }
+}

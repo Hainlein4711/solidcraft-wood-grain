@@ -1,0 +1,23 @@
+{
+  "entry": "wrap-face",
+  "design": "mug.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Mug",
+        "index": 0,
+        "point": [
+          6.89,
+          29.2,
+          11.61
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "model": {
+      "body_count": 1
+    }
+  }
+}
