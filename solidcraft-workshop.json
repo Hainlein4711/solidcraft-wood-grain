@@ -6,7 +6,7 @@
   "version": "0.2.0",
   "licence": "Apache-2.0",
   "min_app_version": "0.70.0",
-  "summary": "Wood grain, hammered dents or waves on round parts: cut into cylinders and cones, also with a handle on them, or into a new vase. No image needed.",
+  "summary": "Wood grain, hammered dents or waves on cylinders and cones, also round a handle, or on a new vase. Large parts with deep grain can take over 30 s to compute.",
   "description": "README.md",
   "category": "tools",
   "tags": [
