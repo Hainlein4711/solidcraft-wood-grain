@@ -1,7 +1,7 @@
 {
   "id": "wood-grain",
   "name": "Wood Grain Wrap",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "min_host_version": "0.70.0",
   "description": "Wood grain, hammered dents or waves on round faces: cut into cylinders and cones, also round a handle, or into a new vase, as one smooth surface.",
   "capabilities": [
@@ -193,6 +193,7 @@
             "height": {
               "type": "number",
               "title": "Height",
+              "description": "Overall height of the vase.",
               "default": 100.0,
               "minimum": 20.0,
               "maximum": 300.0,
@@ -202,6 +203,7 @@
             "bottom": {
               "type": "number",
               "title": "Diameter at the bottom",
+              "description": "Outside diameter at the base.",
               "default": 50.0,
               "minimum": 15.0,
               "maximum": 250.0,
@@ -210,6 +212,7 @@
             "middle": {
               "type": "number",
               "title": "Diameter in the middle",
+              "description": "Outside diameter at half the height. More than at both ends gives a belly, less gives a waist.",
               "default": 70.0,
               "minimum": 15.0,
               "maximum": 250.0,
@@ -218,6 +221,7 @@
             "top": {
               "type": "number",
               "title": "Diameter at the top",
+              "description": "Outside diameter at the rim.",
               "default": 45.0,
               "minimum": 15.0,
               "maximum": 250.0,
@@ -235,6 +239,7 @@
             "floor": {
               "type": "number",
               "title": "Floor thickness",
+              "description": "Thickness of the closed bottom.",
               "default": 2.4,
               "minimum": 0.8,
               "maximum": 10.0,
