@@ -311,7 +311,7 @@ impl Grain {
         let mut count = sections(self.length, quality);
         if self.kind.repeats_along() {
             let per_wave = match quality {
-                Quality::Draft => FEWEST_PER_WAVE,
+                Quality::Draft => 3.5,
                 Quality::Standard => 6.0,
                 Quality::Fine => 8.0,
             };
