@@ -7,6 +7,7 @@ CLI="${SOLIDCRAFT_CLI:-solidcraft-cli}"
 wasm-tools component new crate/target/wasm32-unknown-unknown/release/wood_grain.wasm -o wood-grain/wood-grain.wasm
 "$CLI" plugin check wood-grain
 "$CLI" plugin test wood-grain --require-cases
+SOLIDCRAFT_CLI="$CLI" node scripts/check-reuse.mjs wood-grain
 rm -f wood-grain.zip
 (cd wood-grain && zip -rq ../wood-grain.zip plugin.json wood-grain.wasm icons)
 echo "done: wood-grain.zip"
