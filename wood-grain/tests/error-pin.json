@@ -1,6 +1,6 @@
 {
   "entry": "wrap-face",
-  "design": "mug.sc",
+  "design": "pin.sc",
   "params": {
     "face": [
       {
@@ -8,15 +8,15 @@
         "body": "Mug",
         "index": 0,
         "point": [
-          6.89,
-          29.2,
-          11.61
+          29.43,
+          18.944,
+          84.848
         ]
       }
     ]
   },
   "expect": {
     "error": "invalid_input",
-    "message": "Round face: must be round all the way, with straight ends and nothing attached: no holes, slots, flats or handles"
+    "message": "Round face: must be round all the way, with straight ends: no holes, slots or flats"
   }
 }

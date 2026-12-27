@@ -1,0 +1,24 @@
+{
+  "entry": "wrap-face",
+  "design": "rod.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Mug",
+        "index": 0,
+        "point": [
+          34.26611438498154,
+          -7.129754901492865,
+          65.75923702767277
+        ]
+      }
+    ],
+    "grain": "straight"
+  },
+  "expect": {
+    "model": {
+      "body_count": 1
+    }
+  }
+}

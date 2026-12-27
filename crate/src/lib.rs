@@ -1,10 +1,12 @@
 //! Wood Grain Wrap for SolidCraft: wood grain on round faces, as real surfaces.
 //!
-//! - `wrap-face`: cuts a grain into the outside of a cylinder or cone of a body.
+//! - `wrap-face`: cuts a grain into the outside of a cylinder or cone of a body, round what
+//!   stands on it.
 //! - `grain-vase`: a hollow vase with a grain round it.
 
 #![cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 
+mod attached;
 mod common;
 mod face;
 mod grain;

@@ -62,6 +62,10 @@ pub struct Round {
     pub length: f64,
     /// The radius at the start and at the end.
     pub radii: (f64, f64),
+    /// The area that holes, slots or parts standing on it take off the full face, 0 for none.
+    pub missing: f64,
+    /// Points on the outlines of those, as the angle round the axis and the distance along it.
+    pub marks: Vec<(f64, f64)>,
 }
 
 impl Round {
@@ -118,22 +122,22 @@ pub fn round(faces: &Value, edges: &Value, index: u64) -> Result<Round, PlanErro
     let axis = vec3(axis).and_then(unit).ok_or_else(pick)?;
     let name = face["name"].as_str().ok_or_else(pick)?;
 
-    let (mut lo, mut hi) = (f64::MAX, f64::MIN);
-    for edge in edges["edges"].as_array().into_iter().flatten() {
-        if !edge["name"]
-            .as_str()
-            .is_some_and(|n| edge_faces(n).contains(&name))
-        {
-            continue;
-        }
-        for p in ["start", "mid", "end"]
-            .iter()
-            .filter_map(|k| vec3(&edge[*k]))
-        {
-            let at = dot(along(p, origin, -1.0), axis);
-            (lo, hi) = (lo.min(at), hi.max(at));
-        }
-    }
+    // From where to where along the axis a face goes.
+    let range = |name: &str| {
+        let ends = edges["edges"].as_array().into_iter().flatten();
+        ends.filter(|e| {
+            e["name"]
+                .as_str()
+                .is_some_and(|n| edge_faces(n).contains(&name))
+        })
+        .flat_map(|e| ["start", "mid", "end"].map(|k| vec3(&e[k])))
+        .flatten()
+        .map(|p| dot(along(p, origin, -1.0), axis))
+        .fold((f64::MAX, f64::MIN), |(lo, hi), at| {
+            (lo.min(at), hi.max(at))
+        })
+    };
+    let (lo, hi) = range(name);
     if hi - lo < 1e-6 {
         return Err(pick());
     }
@@ -144,25 +148,61 @@ pub fn round(faces: &Value, edges: &Value, index: u64) -> Result<Round, PlanErro
         .min_by(|a, b| dot(*a, axis).abs().total_cmp(&dot(*b, axis).abs()))
         .and_then(|w| unit(along(w, axis, -dot(w, axis))))
         .ok_or_else(pick)?;
-    let round = Round {
+    // Anything that touches the face takes area off the full one.
+    let slant = (hi - lo).hypot(radii.1 - radii.0);
+    let full = TAU * (radii.0 + radii.1) / 2.0 * slant;
+    let area = face["area"].as_f64().ok_or_else(pick)?;
+    let mut missing = full - area;
+    let mut strips = vec![name];
+    if missing > full * 1e-5 {
+        // Ribs from end to end split it into strips, `F1:side#1` and `F1:side#2`.
+        let whole = |name: &str| name.split('#').next().map(str::to_string);
+        for other in faces["faces"].as_array().into_iter().flatten() {
+            let (Some(other), Some(area)) = (other["name"].as_str(), other["area"].as_f64()) else {
+                continue;
+            };
+            let (from, to) = range(other);
+            let within = from > lo - 1e-6 && to < hi + 1e-6 && from < to;
+            if other != name && whole(other) == whole(name) && within {
+                missing -= area;
+                strips.push(other);
+            }
+        }
+    }
+    if missing.abs() <= full * 1e-5 {
+        missing = 0.0;
+    }
+    let y = cross(axis, world);
+    let mut marks = Vec::new();
+    if missing != 0.0 {
+        for edge in edges["edges"].as_array().into_iter().flatten() {
+            let beside = edge["name"].as_str().map(edge_faces).unwrap_or_default();
+            // The seam lies between the face and itself.
+            if beside.len() < 2 || !beside.iter().any(|f| strips.contains(f)) {
+                continue;
+            }
+            for p in ["start", "mid", "end"]
+                .iter()
+                .filter_map(|k| vec3(&edge[*k]))
+            {
+                let from = along(p, origin, -1.0);
+                let at = dot(from, axis);
+                if at - lo > 0.3 && hi - at > 0.3 {
+                    marks.push((dot(from, y).atan2(dot(from, world)), at - lo));
+                }
+            }
+        }
+    }
+    Ok(Round {
         start: along(origin, axis, lo),
         axis,
         x: world,
-        y: cross(axis, world),
+        y,
         length: hi - lo,
         radii,
-    };
-    // A hole, a slot, a flat or a slanted end takes area off the full face.
-    let slant = round.length.hypot(radii.1 - radii.0);
-    let full = TAU * (radii.0 + radii.1) / 2.0 * slant;
-    let area = face["area"].as_f64().ok_or_else(pick)?;
-    if (area - full).abs() > full * 2e-3 {
-        return Err(field(
-            KEY,
-            "must be round all the way, with straight ends and nothing attached: no holes, slots, flats or handles",
-        ));
-    }
-    Ok(round)
+        missing,
+        marks,
+    })
 }
 
 #[cfg(test)]
@@ -194,13 +234,24 @@ mod tests {
     }
 
     #[test]
-    fn a_face_with_a_piece_missing_is_refused() {
-        let error = round(&cone(7600.0), &edges(), 0).unwrap_err();
-        assert!(
-            error.reason.contains("round all the way"),
-            "{}",
-            error.reason
-        );
+    fn a_missing_piece_is_measured_and_rounding_is_not_one() {
+        let missing = |area| round(&cone(area), &edges(), 0).unwrap().missing;
+        assert!((missing(7600.0) - 43.8248).abs() < 1e-3);
+        assert_eq!(missing(7643.82), 0.0);
+    }
+
+    #[test]
+    fn strips_of_one_face_count_together_but_not_what_a_groove_parts() {
+        let side = |index, name, area| json!({"index": index, "name": name, "area": area, "cylinder": {"origin": [0, 0, 0], "axis": [0, 0, 1], "radius": 10}});
+        let edge = |name, lo, hi| json!({"name": name, "start": [10, 0, lo], "end": [10, 0, hi]});
+        let faces = json!({"faces": [
+            side(0, "F1:side#1", 300.0), side(1, "F1:side#2", 900.0), side(2, "F1:side#3", 500.0)]});
+        let edges = json!({"edges": [
+            edge("F1:side#1|F2:+y", 0, 20), edge("F1:side#2|F2:-y", 0, 20), edge("F1:side#3|F1:top", 25, 40)]});
+        let round = round(&faces, &edges, 1).unwrap();
+        assert!((round.missing - (TAU * 200.0 - 1200.0)).abs() < 1e-9);
+        // The ends of a face are no outline of a part on it.
+        assert!(round.marks.is_empty());
     }
 
     #[test]

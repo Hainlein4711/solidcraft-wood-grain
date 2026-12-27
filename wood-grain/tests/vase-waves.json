@@ -1,0 +1,11 @@
+{
+  "entry": "grain-vase",
+  "params": {
+    "grain": "waves"
+  },
+  "expect": {
+    "model": {
+      "body_count": 1
+    }
+  }
+}

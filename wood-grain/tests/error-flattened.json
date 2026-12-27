@@ -1,0 +1,22 @@
+{
+  "entry": "wrap-face",
+  "design": "flattened.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Mug",
+        "index": 0,
+        "point": [
+          4.453,
+          34.7155,
+          69.595
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "Round face: must be round all the way, with straight ends: no holes, slots or flats"
+  }
+}

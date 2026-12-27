@@ -1,0 +1,24 @@
+{
+  "entry": "wrap-face",
+  "design": "fil.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Mug",
+        "index": 0,
+        "point": [
+          34.94536294890972,
+          -1.9548934418449246,
+          62.6312631514043
+        ]
+      }
+    ],
+    "grain": "cathedral"
+  },
+  "expect": {
+    "model": {
+      "body_count": 1
+    }
+  }
+}

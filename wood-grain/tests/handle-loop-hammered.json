@@ -1,0 +1,24 @@
+{
+  "entry": "wrap-face",
+  "design": "cup.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Mug",
+        "index": 0,
+        "point": [
+          27.754455638863124,
+          21.32346576404453,
+          84.40124251828941
+        ]
+      }
+    ],
+    "grain": "hammered"
+  },
+  "expect": {
+    "model": {
+      "body_count": 1
+    }
+  }
+}

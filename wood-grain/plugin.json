@@ -1,9 +1,9 @@
 {
   "id": "wood-grain",
   "name": "Wood Grain Wrap",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "min_host_version": "0.70.0",
-  "description": "Wood grain on round faces: knotty, straight, cathedral or bark, cut into cylinders and cones or round a new vase, as one smooth surface.",
+  "description": "Wood grain, hammered dents or waves on round faces: cut into cylinders and cones, also round a handle, or into a new vase, as one smooth surface.",
   "capabilities": [
     "commands@0.2",
     "dialog@0.1"
@@ -56,7 +56,7 @@
             "face": {
               "type": "array",
               "title": "Round face",
-              "description": "The outside of a cylinder or cone that is round all the way.",
+              "description": "The outside of a cylinder or cone that is round all the way. Handles and ribs may stand on it.",
               "minItems": 1,
               "maxItems": 1,
               "x-solidcraft-selection": {
@@ -86,6 +86,14 @@
                 {
                   "const": "bark",
                   "title": "Bark: deep, uneven furrows"
+                },
+                {
+                  "const": "hammered",
+                  "title": "Hammered: shallow dents, like beaten metal"
+                },
+                {
+                  "const": "waves",
+                  "title": "Waves: grooves that climb round the part"
                 }
               ],
               "description": "Also sets a fitting depth, spacing and waviness.",
@@ -107,7 +115,7 @@
               "minimum": 3.0,
               "maximum": 40.0,
               "unit": "mm",
-              "description": "From line to line, rounded so that they go round evenly."
+              "description": "From line to line, rounded so that they go round evenly. Long parts need more for dents and waves."
             },
             "waviness": {
               "type": "number",
@@ -115,7 +123,7 @@
               "default": 60.0,
               "minimum": 0.0,
               "maximum": 100.0,
-              "description": "In percent. 0: straight lines."
+              "description": "In percent. 0: regular lines or dents."
             },
             "knots": {
               "type": "integer",
@@ -252,6 +260,14 @@
                 {
                   "const": "bark",
                   "title": "Bark: deep, uneven furrows"
+                },
+                {
+                  "const": "hammered",
+                  "title": "Hammered: shallow dents, like beaten metal"
+                },
+                {
+                  "const": "waves",
+                  "title": "Waves: grooves that climb round the part"
                 }
               ],
               "description": "Also sets a fitting depth, spacing and waviness.",
@@ -273,7 +289,7 @@
               "minimum": 3.0,
               "maximum": 40.0,
               "unit": "mm",
-              "description": "From line to line, rounded so that they go round evenly."
+              "description": "From line to line, rounded so that they go round evenly. Long parts need more for dents and waves."
             },
             "waviness": {
               "type": "number",
@@ -281,7 +297,7 @@
               "default": 60.0,
               "minimum": 0.0,
               "maximum": 100.0,
-              "description": "In percent. 0: straight lines."
+              "description": "In percent. 0: regular lines or dents."
             },
             "knots": {
               "type": "integer",

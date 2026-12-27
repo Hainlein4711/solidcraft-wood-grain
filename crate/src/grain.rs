@@ -1,4 +1,4 @@
-//! The four kinds of grain as height fields round a face, and the cross-sections that carry them.
+//! The kinds of grain, and two textures beside them, as height fields round a face, and the cross-sections that carry them.
 //! Pure and testable without the host.
 //!
 //! A field gives, for an angle round the axis and a distance along it, how deep the surface is
@@ -16,9 +16,18 @@ pub enum Kind {
     Straight,
     Cathedral,
     Bark,
+    Hammered,
+    Waves,
 }
 
-pub const KINDS: [&str; 4] = ["knotty", "straight", "cathedral", "bark"];
+pub const KINDS: [&str; 6] = [
+    "knotty",
+    "straight",
+    "cathedral",
+    "bark",
+    "hammered",
+    "waves",
+];
 
 impl Kind {
     pub fn named(name: &str) -> Kind {
@@ -26,6 +35,8 @@ impl Kind {
             "straight" => Kind::Straight,
             "cathedral" => Kind::Cathedral,
             "bark" => Kind::Bark,
+            "hammered" => Kind::Hammered,
+            "waves" => Kind::Waves,
             _ => Kind::Knotty,
         }
     }
@@ -37,6 +48,8 @@ impl Kind {
             Kind::Straight => (0.5, 5.0, 20.0),
             Kind::Cathedral => (0.8, 7.0, 40.0),
             Kind::Bark => (1.5, 8.0, 60.0),
+            Kind::Hammered => (0.8, 10.0, 60.0),
+            Kind::Waves => (1.0, 10.0, 40.0),
         }
     }
 
@@ -44,9 +57,14 @@ impl Kind {
     fn points_per_line(self) -> (f64, f64) {
         match self {
             Kind::Cathedral => (14.0, 9.0),
-            Kind::Knotty => (9.0, 6.0),
-            Kind::Straight | Kind::Bark => (8.0, 6.0),
+            Kind::Knotty | Kind::Hammered => (9.0, 6.0),
+            Kind::Straight | Kind::Bark | Kind::Waves => (8.0, 6.0),
         }
+    }
+
+    /// Whether it repeats along the axis too, so that the cross-sections have to follow it.
+    fn repeats_along(self) -> bool {
+        matches!(self, Kind::Hammered | Kind::Waves)
     }
 }
 
@@ -71,6 +89,12 @@ impl Quality {
 
 /// More control points in one cross-section than SolidCraft takes.
 const MOST_POINTS: f64 = 480.0;
+/// SolidCraft lofts through at most this many cross-sections.
+const MOST_SECTIONS: usize = 50;
+/// Control points of all cross-sections together that SolidCraft still matches to one another.
+const MOST_TOGETHER: usize = 16_000;
+/// Cross-sections from dent to dent or wave to wave that still show it.
+const FEWEST_PER_WAVE: f64 = 4.5;
 
 /// What the user sets.
 #[derive(Debug, Clone, PartialEq)]
@@ -102,6 +126,8 @@ struct Knot {
 pub struct Grain {
     kind: Kind,
     lines: usize,
+    spacing: f64,
+    waviness: f64,
     length: f64,
     waves: Vec<Wave>,
     knots: Vec<Knot>,
@@ -109,7 +135,12 @@ pub struct Grain {
     arch: f64,
     boards: f64,
     phase: f64,
+    /// The middle of every dent of `Hammered`, in rows round the axis: angle and distance along.
+    dents: Vec<Vec<(f64, f64)>>,
 }
+
+/// The rows of dents stand this share of the spacing apart, as in a honeycomb.
+const ROW: f64 = 0.866;
 
 /// SplitMix64: the same variation always gives the same grain.
 struct Random(u64);
@@ -128,8 +159,8 @@ impl Random {
     }
 }
 
-/// How many cross-sections a face of this length gets.
-pub fn sections(length: f64, quality: Quality) -> usize {
+/// How many cross-sections a grain on a face of this length gets.
+fn sections(length: f64, quality: Quality) -> usize {
     let standard = ((length / 5.5).round() as usize + 1).clamp(11, 21);
     match quality {
         Quality::Draft => standard / 2 + 2,
@@ -167,6 +198,18 @@ impl Grain {
                 ),
             ));
         }
+        if look.kind.repeats_along() {
+            let least = length * FEWEST_PER_WAVE / (MOST_SECTIONS - 1) as f64;
+            if look.spacing < least {
+                return Err(field(
+                    "spacing",
+                    format!(
+                        "at least {} mm for this length and grain type",
+                        (least * 10.0).ceil() / 10.0
+                    ),
+                ));
+            }
+        }
         // Longer faces get longer waves, so that the cross-sections still follow them.
         let pitch = length / (sections(length, Quality::Standard) - 1) as f64;
         let wavelength = (6.0 * pitch).max(80.0);
@@ -186,17 +229,41 @@ impl Grain {
         let mut grain = Grain {
             kind: look.kind,
             lines,
+            spacing: look.spacing,
+            waviness: look.waviness,
             length,
             waves,
             knots: Vec::new(),
             arch: (7.0 * pitch).max(6.0 * look.spacing),
             boards: (lines as f64 / 9.0).round().max(1.0),
             phase: random.between(0.0, TAU),
+            dents: Vec::new(),
         };
+        if look.kind == Kind::Hammered {
+            grain.place_dents(look.waviness, &mut random);
+        }
         if look.kind == Kind::Knotty {
             grain.place_knots(look, radius, pitch, &mut random);
         }
         Ok(grain)
+    }
+
+    /// Two rows more than the face holds at each end. Waviness moves the dents out of line.
+    fn place_dents(&mut self, waviness: f64, random: &mut Random) {
+        let rows = (self.length / (ROW * self.spacing)).ceil() as i64 + 2;
+        let stray = 0.3 * waviness;
+        self.dents = (-2..=rows)
+            .map(|row| {
+                let half = row.rem_euclid(2) as f64 / 2.0;
+                (0..self.lines)
+                    .map(|i| {
+                        let across = i as f64 + half + random.between(-stray, stray);
+                        let along = row as f64 + random.between(-stray, stray);
+                        (across * TAU / self.lines as f64, along * ROW * self.spacing)
+                    })
+                    .collect()
+            })
+            .collect();
     }
 
     /// Spreads the knots over the face, each on a line and on a cross-section. A face too small
@@ -238,6 +305,33 @@ impl Grain {
         }
     }
 
+    /// How many cross-sections carry this grain. They lie closer together to go `round_parts`
+    /// that stand on the face.
+    pub fn sections(&self, quality: Quality, round_parts: bool) -> usize {
+        let mut count = sections(self.length, quality);
+        if self.kind.repeats_along() {
+            let per_wave = match quality {
+                Quality::Draft => FEWEST_PER_WAVE,
+                Quality::Standard => 6.0,
+                Quality::Fine => 8.0,
+            };
+            let needed = (self.length / self.spacing * per_wave).ceil() as usize + 1;
+            count = needed.max(count.min(11));
+        }
+        if round_parts {
+            let pitch = if quality == Quality::Draft { 8.0 } else { 6.0 };
+            count = count.max((self.length / pitch).ceil() as usize + 1);
+        }
+        count
+            .min(MOST_SECTIONS)
+            .min(MOST_TOGETHER / self.fewest_points())
+    }
+
+    /// Never fewer than show every line.
+    fn fewest_points(&self) -> usize {
+        (self.lines * 5).clamp(64, MOST_POINTS as usize)
+    }
+
     pub fn lines(&self) -> usize {
         self.lines
     }
@@ -246,21 +340,17 @@ impl Grain {
         self.knots.len()
     }
 
-    /// Control points of every cross-section.
-    pub fn points(&self, quality: Quality) -> usize {
+    /// Control points of each of `sections` cross-sections.
+    pub fn points(&self, quality: Quality, sections: usize) -> usize {
         let (good, _) = self.kind.points_per_line();
         let (share, most) = match quality {
             Quality::Draft => (0.65, 240.0),
             Quality::Standard => (0.9, 300.0),
             Quality::Fine => (1.35, MOST_POINTS),
         };
-        // Never fewer than show every line.
-        let few = self.lines as f64 * 5.0;
-        (self.lines as f64 * good * share)
-            .min(most)
-            .max(few)
-            .clamp(64.0, MOST_POINTS)
-            .round() as usize
+        ((self.lines as f64 * good * share).min(most).round() as usize)
+            .min(MOST_TOGETHER / sections)
+            .max(self.fewest_points())
     }
 
     /// The angle, bent by the waves.
@@ -311,6 +401,32 @@ impl Grain {
                     + 0.6 / n * (7.0 * angle + 2.1 * wave(2)).sin();
                 let furrow = (bent * n / 2.0).cos().abs().powf(1.5);
                 furrow * (0.7 + 0.3 * (4.0 * angle + 2.0 * wave(3)).sin())
+            }
+            Kind::Hammered => {
+                let row = (at / (ROW * self.spacing)).round() as usize + 2;
+                let rows = row.saturating_sub(2)..(row + 3).min(self.dents.len());
+                let col = (angle.rem_euclid(TAU) / TAU * n) as usize + self.lines;
+                let mut near = f64::MAX;
+                for dents in &self.dents[rows] {
+                    for i in col - 2..=col + 2 {
+                        let (a, z) = dents[i % self.lines];
+                        let across = turn(angle, a) / TAU * n * self.spacing;
+                        near = near.min(across * across + (at - z) * (at - z));
+                    }
+                }
+                // Round hollows that meet in ridges.
+                1.0 - near / (0.62 * self.spacing).powi(2)
+            }
+            Kind::Waves => {
+                // They climb round the axis, by a whole number of waves a turn.
+                let climb = (n / 8.0).round().max(1.0) * self.waves[0].along.signum();
+                let sway: f64 = self
+                    .waves
+                    .iter()
+                    .map(|w| (w.around * angle + w.along * at + w.phase).sin())
+                    .sum();
+                let phase = TAU * at / self.spacing + climb * angle;
+                0.5 + 0.5 * (phase + 0.6 * self.waviness * sway).cos()
             }
         };
         cut.clamp(0.0, 1.0)
@@ -424,6 +540,26 @@ mod tests {
                 .find_map(|w| w.parse().ok())
                 .unwrap();
             assert!(Grain::new(&look, radius, 80.0).is_ok(), "{}", error.reason);
+        }
+    }
+
+    #[test]
+    fn dents_and_waves_get_enough_sections_or_name_a_spacing_that_does() {
+        for name in ["hammered", "waves"] {
+            for length in [8.0, 60.0, 100.0, 300.0] {
+                let mut look = look(name);
+                if let Err(error) = Grain::new(&look, 30.0, length) {
+                    assert!(length > 100.0, "{name} {length}: {}", error.reason);
+                    let number = error.reason.split(' ').find_map(|w| w.parse().ok());
+                    look.spacing = number.unwrap();
+                }
+                let grain = Grain::new(&look, 30.0, length).unwrap();
+                for quality in [Quality::Draft, Quality::Standard, Quality::Fine] {
+                    let pitch = length / (grain.sections(quality, false) - 1) as f64;
+                    assert!(look.spacing / pitch > 4.4, "{name} {length}");
+                    assert!(grain.sections(quality, true) <= MOST_SECTIONS);
+                }
+            }
         }
     }
 

@@ -1,0 +1,23 @@
+{
+  "entry": "wrap-face",
+  "design": "rim.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Mug",
+        "index": 0,
+        "point": [
+          6.564157255386209,
+          -34.37894471222991,
+          13.555431234883109
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "model": {
+      "body_count": 1
+    }
+  }
+}
