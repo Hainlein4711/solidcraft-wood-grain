@@ -3,10 +3,10 @@
   "id": "wood-grain",
   "name": "Wood Grain Wrap",
   "kind": "plugin",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "licence": "Apache-2.0",
   "min_app_version": "0.70.0",
-  "summary": "Wood grain, hammered dents or waves on cylinders and cones, also round a handle, or on a new vase. Large parts with deep grain can take over 30 s to compute.",
+  "summary": "Wood grain, hammered dents or waves on cylinders and cones, also round a handle, or on a new vase — runs as a cancellable background job with progress.",
   "description": "README.md",
   "category": "tools",
   "tags": [
@@ -24,7 +24,7 @@
   "permissions": [],
   "files": [
     {
-      "asset": "wood-grain-0.2.1.zip",
+      "asset": "wood-grain-0.3.0.zip",
       "role": "package"
     },
     {

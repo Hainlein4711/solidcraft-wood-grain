@@ -17,7 +17,7 @@ mod tools;
 mod component {
     wit_bindgen::generate!({ path: "wit", world: "command-dialog-plugin" });
 
-    use craft::plugin::commands;
+    use craft::plugin::{commands, control};
     use craft::plugin::types::{FieldFailure, PluginError};
     use exports::craft::plugin::dialog_provider;
     use exports::craft::plugin::entry::Guest;
@@ -61,6 +61,14 @@ mod component {
                 .ok()
                 .and_then(|reply| parse(&reply).ok())
                 .is_some_and(|reply| reply["preview"] == true)
+        }
+
+        fn progress(&mut self, fraction: f32, message: &str) {
+            control::progress(fraction, message);
+        }
+
+        fn cancelled(&mut self) -> bool {
+            control::cancelled()
         }
     }
 

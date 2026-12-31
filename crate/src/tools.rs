@@ -15,6 +15,12 @@ pub trait Host {
     fn run(&mut self, command: &str, params: Value) -> Result<Value, Self::Error>;
     /// Whether this run only draws the dialog's preview.
     fn preview(&mut self) -> bool;
+    /// Reports progress (0.0..=1.0) when running as a background job.
+    fn progress(&mut self, _fraction: f32, _message: &str) {}
+    /// Returns true if the user cancelled the job.
+    fn cancelled(&mut self) -> bool {
+        false
+    }
 }
 
 /// What must stay of the wall below the deepest line.
@@ -166,6 +172,13 @@ fn carved<H: Host>(
     let points = grain.points(quality, count);
     let (mut sketches, mut starts) = (Vec::new(), Vec::new());
     for i in 0..count {
+        if host.cancelled() {
+            return Err(field("grain", "cancelled").into());
+        }
+        host.progress(
+            0.25 + 0.55 * (i as f32 / count.max(1) as f32),
+            &format!("Building cross-section {}/{}", i + 1, count),
+        );
         let at = length * i as f64 / (count - 1) as f64;
         let deep = depth * fading(at, length, fade);
         let outline: Vec<[f64; 2]> = (0..points)
@@ -180,6 +193,7 @@ fn carved<H: Host>(
         sketches.push(sketch);
         starts.push(json!({"curve": curve, "at": 0}));
     }
+    host.progress(0.82, "Lofting wood grain surface");
     let reply = host.run(
         "solid.loft",
         json!({"sections": loft(&sketches), "connectors": [starts], "body_name": name}),
@@ -212,6 +226,7 @@ fn cut<H: Host>(
     body: &str,
     made: &mut Made,
 ) -> Result<Vec<Value>, H::Error> {
+    host.progress(0.82, "Lofting wood grain surface");
     let reply = host.run(
         "solid.loft",
         json!({"sections": loft(&sketches), "operation": "cut", "targets": [body]}),
@@ -242,6 +257,7 @@ fn wrap_face<H: Host>(host: &mut H, params: &Value) -> Result<Value, H::Error> {
     let look = look(params)?;
     let fade = number(params, "fade", 3.0, (0.0, 30.0))?;
     let quality = quality(host, params)?;
+    host.progress(0.05, "Inspecting round face");
     let (body, index) = face::picked(params)?;
     let faces = host.run("model.faces", json!({"body": body}))?;
     let edges = host.run("model.edges", json!({"body": body}))?;
@@ -272,8 +288,12 @@ fn wrap_face<H: Host>(host: &mut H, params: &Value) -> Result<Value, H::Error> {
     let count = grain.sections(quality, round.missing != 0.0);
     let pitch =
         (round.length / (count - 1) as f64).max(TAU * wide / grain.points(quality, count) as f64);
+    host.progress(0.15, "Checking attached geometry");
     let attached = attached(host, &body, &round, pitch)?;
     check_wall(host, &body, &round, look.depth)?;
+    if host.cancelled() {
+        return Err(field(face::KEY, "cancelled").into());
+    }
 
     let frame = Frame {
         start: round.start,
@@ -315,6 +335,7 @@ fn wrap_face<H: Host>(host: &mut H, params: &Value) -> Result<Value, H::Error> {
     cut(host, bore, &sleeve, &mut made)?;
     let mut tools = vec![json!(sleeve)];
     tools.extend(loose);
+    host.progress(0.90, "Joining wood grain onto body");
     let joined = host.run(
         "solid.combine",
         json!({"target": body, "tools": tools, "operation": "join"}),
@@ -340,7 +361,8 @@ fn wrap_face<H: Host>(host: &mut H, params: &Value) -> Result<Value, H::Error> {
 fn inside<H: Host>(host: &mut H, body: &str, points: &[Vec3]) -> Result<Vec<bool>, H::Error> {
     let mut inside = Vec::new();
     for points in points.chunks(PROBES_AT_ONCE) {
-        let reply = host.run(
+        host.progress(0.82, "Lofting wood grain surface");
+    let reply = host.run(
             "inspect.classify_points",
             json!({"body": body, "points": points}),
         )?;
@@ -469,6 +491,7 @@ fn grain_vase<H: Host>(host: &mut H, params: &Value) -> Result<Value, H::Error> 
     }
     let grain = Grain::new(&look, wide, height)?;
 
+    host.progress(0.05, "Planning grain vase");
     let measured = host.run("inspect.measure", json!({}))?;
     let right = measured["bodies"]
         .as_array()
@@ -503,6 +526,7 @@ fn grain_vase<H: Host>(host: &mut H, params: &Value) -> Result<Value, H::Error> 
         let at = floor + (height + 1.0 - floor) * i as f64 / (HOLLOW - 1) as f64;
         hollow.push(circles(host, &frame, at, &[radius(at) - inset])?);
     }
+    host.progress(0.88, "Hollowing vase interior");
     cut(host, hollow, &body, &mut made)?;
     tidy(host, &made, "Grain Vase")?;
     Ok(json!({

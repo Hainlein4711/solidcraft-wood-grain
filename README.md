@@ -86,8 +86,7 @@ Printed vases are often not watertight. For fresh flowers put a glass inside or 
 
 - Lines thinner than your nozzle do not show. With a 0.4 mm nozzle the defaults are a good start; for a finer grain lower the spacing and the depth together.
 - Print round parts standing up, so that the grain runs across the layers.
-- Computing takes time: small parts a few seconds, large parts with deep grain half a minute or more. `draft` is quicker.
-- The preview is computed anew after each change. On a mug with a handle, hammered dents took up to 20 seconds to show. If you change several values, switch the preview off in the dialog until you are done.
+- Both `wrap-face` and `grain-vase` run as cancellable background jobs (`"job": true`) with a progress bar in SolidCraft's operations panel, so large parts never block the window or hit the short-command timeout.
 - Each run makes one timeline folder. To change a grain, undo it and run the tool again.
 - The sizes have been checked as geometry in SolidCraft, but not yet in test prints.
 
